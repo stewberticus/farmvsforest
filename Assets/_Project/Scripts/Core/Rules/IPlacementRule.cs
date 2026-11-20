@@ -19,6 +19,20 @@ namespace FarmVsForest.Core
         {
             var board = match.Board;
             if (!board.IsEmpty(square)) return false;
+            switch (match.Config.placementMode)
+            {
+                case PlacementMode.Anywhere:
+                    return true;
+                case PlacementMode.TouchAny:
+                    if (board.Neighbours(square).Any(n => board.Get(n) != null)) return true;
+                    break;
+                case PlacementMode.Near:
+                    int reach = System.Math.Max(1, match.Config.placementReach);
+                    if (board.AllCards().Any(c => c.Owner == player &&
+                            System.Math.Abs(c.Position.x - square.x) + System.Math.Abs(c.Position.y - square.y) <= reach))
+                        return true;
+                    break;
+            }
 
             bool touches = board.Neighbours(square).Any(n =>
             {

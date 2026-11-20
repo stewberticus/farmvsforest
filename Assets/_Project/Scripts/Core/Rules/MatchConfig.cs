@@ -31,6 +31,8 @@ namespace FarmVsForest.Core
     /// Every tunable rule of a match in one place. Decided rules are noted; the rest are starting numbers
     /// to tune in playtests. See docs/DESIGN.md.
     /// </summary>
+    public enum PlacementMode { TouchOwn = 0, TouchAny = 1, Near = 2, Anywhere = 3 }
+
     [Serializable]
     public class MatchConfig
     {
@@ -96,6 +98,15 @@ namespace FarmVsForest.Core
         /// keyword cards (Sleepy, Fence, Nosy, Friendly) are shuffled into every deck. 0 turns keywords off.
         /// </summary>
         public int keywordCopies = 0;
+
+        /// <summary>
+        /// Placement rule experiment (2026-11-20). TouchOwn = today's rule. TouchAny = next to any card, yours or theirs.
+        /// Near = within <see cref="placementReach"/> steps of one of your cards. Anywhere = any empty square.
+        /// </summary>
+        public PlacementMode placementMode = PlacementMode.TouchOwn;
+
+        /// <summary>For <see cref="PlacementMode.Near"/>: how many steps from your own card a new card may go.</summary>
+        public int placementReach = 2;
 
         /// <summary>Sleepy: touching enemy cards skip their effects on every Nth round.</summary>
         public int sleepyEvery = 2;
