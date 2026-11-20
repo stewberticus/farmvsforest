@@ -184,7 +184,8 @@ namespace FarmVsForest.Core
                 {
                     // An upgrade takes no new square: only what its effects make on that card counts.
                     double total = cardScore + (card.Definition.IsUpgrade ? 0 : ScoreSquare(match, p, card.Definition, square)) +
-                                   TouchingValue(match, p, card.Definition, square);
+                                   TouchingValue(match, p, card.Definition, square) +
+                                   (card.Definition.IsUpgrade ? 0 : KeywordValue(match, p, card.Definition, square));
                     if (Worst) total = -total;
                     total += _rng.Range(0, 1000) / 1000.0 * Noise;
                     if (total > bestScore)
@@ -197,6 +198,54 @@ namespace FarmVsForest.Core
             }
 
             return bestCard != null && match.PlayCard(p.Id, bestCard, bestSquare) == PlayResult.Ok;
+        }
+
+        /// <summary>What a card on board is worth to its owner each round, from its price model.</summary>
+        private double PerRound(CardDefinition def)
+        {
+            if (def == null || def.HasTag(Tags.Start)) return 1;
+            if (ForestCards.Grows(def)) return 1.5;
+            return Math.Max(0, Score(def).Value) / Math.Max(1, _settings.horizon);
+        }
+
+        /// <summary>
+        /// Interaction keywords (<see cref="KeywordCards"/>): what this card on this square does to and for both players.
+        /// Keyword cards are only worth their square, so this is where the bot decides whether to play them.
+        /// </summary>
+        private double KeywordValue(Match match, PlayerState p, CardDefinition def, Coord square)
+        {
+            if (match.Config.keywordCopies <= 0) return 0;
+            var board = match.Board;
+            double left = Math.Max(2, _settings.targetRounds - match.Round) * 0.5; // discounted future rounds
+            var touching = KeywordCards.Touching(match, square).ToList();
+            var enemies = touching.Where(c => !c.Owner.IsAlliedWith(p)).ToList();
+            double v = 0;
+
+            if (def.HasTag(KeywordCards.Sleepy))
+                v += enemies.Sum(c => PerRound(c.Definition)) * left / Math.Max(1, match.Config.sleepyEvery);
+            if (def.HasTag(KeywordCards.Nosy))
+                v += enemies.Count * _settings.ValueOf(KeywordCards.Basic(p.Team)) * left;
+            if (def.HasTag(KeywordCards.Friendly))
+                v += touching.Sum(c => (c.Owner.IsAlliedWith(p) ? 1 : -1) * PerRound(c.Definition)) * left *
+                     match.Config.friendlyExtraFires + 0.3 * board.Neighbours(square).Count(board.IsEmpty) * left * 0.2;
+            if (def.HasTag(KeywordCards.Fence))
+            {
+                foreach (var n in board.Neighbours(square))
+                {
+                    if (!board.IsEmpty(n)) continue;
+                    foreach (var other in match.Players)
+                        if (!other.IsAlliedWith(p) && match.CanPlaceOn(other, null, n)) v += 2.5;
+                }
+            }
+            if (KeywordCards.IsKeywordCard(def)) return v;
+
+            // A normal card: next to an enemy Sleepy it naps half the time; next to any Friendly card it works twice.
+            double mine = PerRound(def) * left;
+            if (enemies.Any(c => c.Definition.HasTag(KeywordCards.Sleepy))) v -= mine / Math.Max(1, match.Config.sleepyEvery);
+            if (touching.Any(c => c.Definition.HasTag(KeywordCards.Friendly))) v += mine * match.Config.friendlyExtraFires;
+            // Each enemy Nosy card next to it feeds them every day.
+            v -= enemies.Count(c => c.Definition.HasTag(KeywordCards.Nosy)) * left * 0.5;
+            return v;
         }
 
         private CardScore Score(CardDefinition def)

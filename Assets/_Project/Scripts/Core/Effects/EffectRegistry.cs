@@ -21,6 +21,7 @@ namespace FarmVsForest.Core
             r.Register(EffectKind.Scout, new ScoutEffect());
             DarkForestCards.RegisterEffects(r);
             ForestCards.RegisterEffects(r);
+            KeywordCards.RegisterEffects(r);
             r.Register(RunTaggedCardsEffect.Id, new RunTaggedCardsEffect());
             r.Register(StartingIncomeEffect.Id, new StartingIncomeEffect());
             return r;

@@ -32,7 +32,7 @@ namespace FarmVsForest.Core
             int off = 0;
             foreach (var card in board.AllCards())
             {
-                if (card.Owner != player || card.Definition.effects == null) continue;
+                if (card.Owner != player || card.Definition.effects == null || KeywordCards.IsAsleep(match, card)) continue;
                 foreach (var e in card.Definition.effects)
                 {
                     if (e.trigger != EffectTrigger.Passive || e.customEffectId != CheaperGhoulsEffect) continue;

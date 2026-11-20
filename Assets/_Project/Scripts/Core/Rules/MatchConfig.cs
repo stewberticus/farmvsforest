@@ -92,6 +92,27 @@ namespace FarmVsForest.Core
         public int startingCardIncome = 1;
 
         /// <summary>
+        /// Interaction keywords prototype (2026-11-19, see <see cref="KeywordCards"/>): this many copies of each team's four
+        /// keyword cards (Sleepy, Fence, Nosy, Friendly) are shuffled into every deck. 0 turns keywords off.
+        /// </summary>
+        public int keywordCopies = 0;
+
+        /// <summary>Sleepy: touching enemy cards skip their effects on every Nth round.</summary>
+        public int sleepyEvery = 2;
+
+        /// <summary>Friendly: how many extra times a touching card's day and night effects fire.</summary>
+        public int friendlyExtraFires = 1;
+
+        /// <summary>How far keyword cards reach: 1 = touching, 2 = up to two steps away.</summary>
+        public int keywordReach = 1;
+
+        /// <summary>Keyword cards may be placed touching any card, not just your own.</summary>
+        public bool keywordPlaceAnywhere = false;
+
+        /// <summary>Which keyword cards go into decks, comma separated (sleepy,fence,nosy,friendly). Empty = all four.</summary>
+        public string keywordSet = "";
+
+        /// <summary>
         /// Mulligan (decided 2026-11-11): this many times, at the start of your first turn before you do anything, you may
         /// shuffle your opening hand into your deck and draw the same number. 0 turns it off.
         /// </summary>

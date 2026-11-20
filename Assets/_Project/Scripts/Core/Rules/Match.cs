@@ -92,6 +92,9 @@ namespace FarmVsForest.Core
 
                 foreach (var def in setup.deck ?? new List<CardDefinition>())
                     player.Deck.Add(CreateInstance(def, player));
+                for (int k = 0; k < Config.keywordCopies; k++)
+                    foreach (var def in KeywordCards.ForDeck(setup.team, Config))
+                        player.Deck.Add(CreateInstance(def, player));
                 Random.Shuffle(player.Deck);
                 if (Config.openingHandHasFreeCard) PutFreeCardInOpeningHand(player);
 
@@ -126,6 +129,7 @@ namespace FarmVsForest.Core
                 if (def != null && !string.IsNullOrEmpty(def.id) && !_cardsById.ContainsKey(def.id)) _cardsById[def.id] = def;
             }
             foreach (var def in Config.cardCatalog ?? new List<CardDefinition>()) Index(def);
+            if (Config.keywordCopies > 0) foreach (var def in KeywordCards.Catalog()) Index(def);
             foreach (var setup in Config.players)
             {
                 Index(setup.startingCard);
@@ -261,7 +265,8 @@ namespace FarmVsForest.Core
                 return Config.allowUpgrades && target != null && target.Owner == player && target.UpgradedWith == null &&
                        card.CanUpgrade(target.Definition);
             }
-            return _placement.CanPlace(this, player, card, square);
+            if (KeywordCards.IsFencedOff(this, player, square)) return false;
+            return _placement.CanPlace(this, player, card, square) || KeywordCards.CanVisit(this, player, card, square);
         }
 
         /// <summary>All squares this card could go on right now, ignoring cost and turn.</summary>
@@ -683,6 +688,9 @@ namespace FarmVsForest.Core
         {
             var effects = card.Definition.effects;
             if (effects == null) return;
+            if (trigger != EffectTrigger.OnPlay && KeywordCards.IsAsleep(this, card)) return;
+            int times = trigger == EffectTrigger.OnPlay ? 1 : KeywordCards.Fires(this, card);
+            for (int time = 0; time < times && !IsOver; time++)
             foreach (var def in effects)
             {
                 if (def.trigger != trigger) continue;

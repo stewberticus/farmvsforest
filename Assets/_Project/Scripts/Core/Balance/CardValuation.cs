@@ -89,6 +89,8 @@ namespace FarmVsForest.Core
             { ForestCards.GrowEffect, 0.6 },
             // Dark Forest Haunts: Ghouls cost 1 less, about one Ghoul summoned a round once it's switched on.
             { DarkForestCards.CheaperGhoulsEffect, 1.2 },
+            // Keyword Nosy: worth whatever enemy cards end up touching it; the bot scores the square instead.
+            { KeywordCards.NosyEffect, 0 },
         };
 
         public double ValueOf(ResourceType type) => resourceValue.TryGetValue(type, out var v) ? v : 1;
