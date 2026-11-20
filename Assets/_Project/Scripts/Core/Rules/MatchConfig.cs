@@ -31,7 +31,7 @@ namespace FarmVsForest.Core
     /// Every tunable rule of a match in one place. Decided rules are noted; the rest are starting numbers
     /// to tune in playtests. See docs/DESIGN.md.
     /// </summary>
-    public enum PlacementMode { TouchOwn = 0, TouchAny = 1, Near = 2, Anywhere = 3 }
+    public enum PlacementMode { TouchOwn = 0, TouchAny = 1, Near = 2, Anywhere = 3, TouchAnyOwnHalf = 4, TouchAnyMiddle = 5, TouchOwnOrGlade = 6 }
 
     [Serializable]
     public class MatchConfig
